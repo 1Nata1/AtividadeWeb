@@ -53,24 +53,44 @@ async function request(path = "", init?: RequestInit): Promise<unknown> {
   return response.json();
 }
 
-function isUniversidade(value: unknown): value is Universidade {
-  if (!value || typeof value !== "object") return false;
+function normalizeUniversidade(value: unknown): Universidade | null {
+  if (!value || typeof value !== "object") return null;
   const universidade = value as Record<string, unknown>;
-  return (
-    typeof universidade.id === "string" &&
-    typeof universidade.nome === "string" &&
-    typeof universidade["endereço"] === "string"
-  );
+  const endereço =
+    universidade["endereço"] ??
+    universidade["Endereço"] ??
+    universidade.endereco ??
+    universidade.Endereco ??
+    universidade.Endereo;
+
+  if (
+    typeof universidade.id !== "string" ||
+    typeof universidade.nome !== "string" ||
+    typeof endereço !== "string"
+  ) {
+    return null;
+  }
+
+  return { id: universidade.id, nome: universidade.nome, endereço };
 }
 
 export async function listarUniversidades() {
   const result = await request();
-  if (!Array.isArray(result) || !result.every(isUniversidade)) {
+  if (!Array.isArray(result)) {
     throw new Error(
       "A resposta do MockAPI não contém uma lista válida de universidades.",
     );
   }
-  return result;
+  const universidades = result.map(normalizeUniversidade);
+  const validUniversidades = universidades.filter(
+    (universidade): universidade is Universidade => universidade !== null,
+  );
+  if (validUniversidades.length !== result.length) {
+    throw new Error(
+      "A resposta do MockAPI não contém uma lista válida de universidades.",
+    );
+  }
+  return validUniversidades;
 }
 
 export async function criarUniversidade(data: UniversidadeInput) {
@@ -79,10 +99,11 @@ export async function criarUniversidade(data: UniversidadeInput) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
-  if (!isUniversidade(result)) {
+  const universidade = normalizeUniversidade(result);
+  if (!universidade) {
     throw new Error("O MockAPI retornou uma universidade inválida ao cadastrar.");
   }
-  return result;
+  return universidade;
 }
 
 export async function atualizarUniversidade(
@@ -94,10 +115,11 @@ export async function atualizarUniversidade(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
-  if (!isUniversidade(result)) {
+  const universidade = normalizeUniversidade(result);
+  if (!universidade) {
     throw new Error("O MockAPI retornou uma universidade inválida ao atualizar.");
   }
-  return result;
+  return universidade;
 }
 
 export function excluirUniversidade(id: string) {

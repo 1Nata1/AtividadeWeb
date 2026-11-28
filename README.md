@@ -14,9 +14,11 @@ Crie um projeto no [MockAPI](https://mockapi.io/), adicione o recurso
 | `nome` | String |
 | `endereço` | String |
 
-O cliente usa o endpoint completo do recurso, por exemplo
-`https://<project-id>.mockapi.io/universidades`. O campo `id` é gerado pelo
-MockAPI; o cliente envia `nome` e `endereço` ao criar ou atualizar registros.
+O endpoint configurado é
+`https://6b0b2c57ad1cde812114a2f4.mockapi.io/Universidade`. O campo `id` é
+gerado pelo MockAPI; o cliente envia `nome` e `endereço` ao criar ou atualizar
+registros. A leitura também aceita `Endereo`, nome que aparece nos registros
+seed atuais do recurso, normalizando-o para `endereço` na interface.
 
 ## Desenvolvimento local
 
